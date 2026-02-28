@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vaillant • Factory Assistant</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- АВТОРИЗАЦИЯ -->
+    <div class="modal" id="authModal" style="display: none;">
+        <div class="modal-content auth-card">
+            <div class="auth-logo">
+                <i class="fas fa-industry" style="font-size: 3rem; color: #00b060;"></i>
+                <h2>Vaillant<span>Assistant</span></h2>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="showLoginForm()">Вход</button>
+                <button class="auth-tab" onclick="showRegisterForm()">Регистрация</button>
+            </div>
+            
+            <!-- Форма входа -->
+            <div id="loginForm" class="auth-form active">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="loginName" placeholder="Имя пользователя">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPass" placeholder="Пароль">
+                </div>
+                <button class="btn-primary" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+            </div>
+            
+            <!-- Форма регистрации -->
+            <div id="registerForm" class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="regName" placeholder="Имя пользователя">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="regPass" placeholder="Пароль">
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-check-circle"></i>
+                    <input type="password" id="regConfirm" placeholder="Подтвердите пароль">
+                </div>
+                <button class="btn-primary" onclick="register()">
+                    <i class="fas fa-user-plus"></i> Зарегистрироваться
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+    <div id="app" class="hidden">
+        <!-- Верхняя панель -->
+        <header>
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-industry" style="font-size: 2rem; color: #00b060;"></i>
+                    <h1>Vaillant<span>Assistant</span></h1>
+                </div>
+                <div class="header-badge">FACTORY PRO</div>
+                
+                <!-- Выбор языка -->
+                <div class="language-selector">
+                    <button class="lang-btn" data-lang="ru" onclick="setLanguage('ru')">RU</button>
+                    <button class="lang-btn" data-lang="sk" onclick="setLanguage('sk')">SK</button>
+                    <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+                    <button class="lang-btn" data-lang="uk" onclick="setLanguage('uk')">UA</button>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="user-info" id="userInfo">
+                    <img id="avatarPreview" src="" alt="avatar">
+                    <span id="userName">Гость</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Навигация -->
+        <nav>
+            <button class="nav-btn active" onclick="setView('dashboard')">
+                <i class="fas fa-chart-pie"></i>
+                <span data-lang="dashboard">Дашборд</span>
+            </button>
+            <button class="nav-btn" onclick="setView('calendar')">
+                <i class="fas fa-calendar-alt"></i>
+                <span data-lang="calendar">Календарь</span>
+            </button>
+            <button class="nav-btn" onclick="setView('stats')">
+                <i class="fas fa-chart-line"></i>
+                <span data-lang="stats">Статистика</span>
+            </button>
+            <button class="nav-btn" onclick="setView('profile')">
+                <i class="fas fa-user-cog"></i>
+                <span data-lang="profile">Профиль</span>
+            </button>
+            <button class="nav-btn" onclick="setView('finance')">
+                <i class="fas fa-coins"></i>
+                <span data-lang="finance">Финансы</span>
+            </button>
+        </nav>
+
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
+        <main>
+            <!-- ДАШБОРД -->
+            <section id="dashboard" class="view active">
+                <!-- Заголовок месяца с выбором -->
+                <div class="month-selector">
+                    <button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                    <select id="monthSelect" onchange="changeMonth(this.value)">
+                        <option value="0">Январь</option>
+                        <option value="1">Февраль</option>
+                        <option value="2">Март</option>
+                        <option value="3">Апрель</option>
+                        <option value="4">Май</option>
+                        <option value="5">Июнь</option>
+                        <option value="6">Июль</option>
+                        <option value="7">Август</option>
+                        <option value="8">Сентябрь</option>
+                        <option value="9">Октябрь</option>
+                        <option value="10">Ноябрь</option>
+                        <option value="11">Декабрь</option>
+                    </select>
+                    <select id="yearSelect" onchange="changeMonth(this.value)">
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                    </select>
+                    <button onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+
+                <!-- KPI карточки -->
+                <div class="kpi-grid">
+                    <div class="kpi-card primary">
+                        <div class="kpi-icon"><i class="fas fa-euro-sign"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label" data-lang="netSalary">Чистая зарплата</span>
+                            <span class="kpi-value" id="net">0 €</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i class="fas fa-coins"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label" data-lang="grossSalary">Грязная</span>
+                            <span class="kpi-value" id="gross">0 €</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label" data-lang="hours">Часов</span>
+                            <span class="kpi-value" id="hoursWorked">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i class="fas fa-utensils"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label" data-lang="lunches">Обеды</span>
+                            <span class="kpi-value" id="lunchCost">0 €</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card warning">
+                        <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label" data-lang="overtime">Переработки</span>
+                            <span class="kpi-value" id="overtimeHours">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card success">
+                        <div class="kpi-icon"><i class="fas fa-plus-circle"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label" data-lang="extraBlocks">Экстра блоки</span>
+                            <span class="kpi-value" id="extraCount">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i class="fas fa-calendar-day"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label" data-lang="saturdays">Субботы</span>
+                            <span class="kpi-value" id="satCount">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon"><i class="fas fa-stethoscope"></i></div>
+                        <div class="kpi-content">
+                            <span class="kpi-label" data-lang="doctorVisits">Перепустки</span>
+                            <span class="kpi-value" id="doctorCount">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Быстрый ввод зарплаты -->
+                <div class="quick-salary-card">
+                    <h3><i class="fas fa-bolt"></i> <span data-lang="quickSalary">Быстрый ввод зарплаты</span></h3>
+                    <div class="quick-salary-inputs">
+                        <div class="input-group">
+                            <label data-lang="gross">Брутто (грязная) €</label>
+                            <input type="number" id="quickGross" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label data-lang="net">Нетто (чистая) €</label>
+                            <input type="number" id="quickNet" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                    <div class="quick-salary-actions">
+                        <button class="btn-primary" onclick="quickAddSalary()">
+                            <i class="fas fa-save"></i> <span data-lang="save">Сохранить</span>
+                        </button>
+                        <button class="btn-danger" onclick="clearQuickSalary()">
+                            <i class="fas fa-trash"></i> <span data-lang="clear">Очистить</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Статистика выходных и перепусток -->
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <i class="fas fa-calendar-week"></i>
+                        <div>
+                            <span class="stat-label" data-lang="weekendsThisMonth">Выходные в этом месяце</span>
+                            <span class="stat-value" id="weekendsThisMonth">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fas fa-umbrella-beach"></i>
+                        <div>
+                            <span class="stat-label" data-lang="accruedWeekends">Накоплено выходных</span>
+                            <span class="stat-value" id="accruedWeekends">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fas fa-stethoscope"></i>
+                        <div>
+                            <span class="stat-label" data-lang="doctorLeft">Перепустки осталось</span>
+                            <span class="stat-value" id="doctorLeft">7/7</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <i class="fas fa-user-friends"></i>
+                        <div>
+                            <span class="stat-label" data-lang="accompanyLeft">Сопровождение</span>
+                            <span class="stat-value" id="accompanyLeft">6/6</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- График -->
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-line"></i> <span data-lang="monthlyIncome">Доход по месяцам</span></h3>
+                        <div class="chart-legend">
+                            <span><i class="fas fa-circle" style="color: #00b060;"></i> Gross</span>
+                        </div>
+                    </div>
+                    <canvas id="yearChart"></canvas>
+                </div>
+            </section>
+
+            <!-- КАЛЕНДАРЬ -->
+            <section id="calendar" class="view">
+                <div class="month-selector">
+                    <button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                    <h2 id="calendarMonth"></h2>
+                    <button onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                
+                <div class="calendar-weekdays">
+                    <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+                </div>
+                
+                <div class="calendar-grid" id="calendarGrid"></div>
+                
+                <!-- Легенда календаря -->
+                <div class="calendar-legend">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #f39c12;"></span>
+                        <span class="legend-icon">🌅</span>
+                        <span class="legend-text">Ранняя смена (6:00-14:00)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #3498db;"></span>
+                        <span class="legend-icon">☀️</span>
+                        <span class="legend-text">Послеобеденная (14:00-22:00)</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #2c3e50;"></span>
+                        <span class="legend-icon">🌙</span>
+                        <span class="legend-text">Ночная смена</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #e74c3c;"></span>
+                        <span class="legend-icon">⏰</span>
+                        <span class="legend-text">Переработка</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #8e44ad;"></span>
+                        <span class="legend-icon">📆</span>
+                        <span class="legend-text">Суббота</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #9b59b6;"></span>
+                        <span class="legend-icon">🩺</span>
+                        <span class="legend-text">Перепустка</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #7f8c8d;"></span>
+                        <span class="legend-icon">❌</span>
+                        <span class="legend-text">Выходной</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- СТАТИСТИКА -->
+            <section id="stats" class="view">
+                <div class="stats-header">
+                    <h2><i class="fas fa-chart-simple"></i> <span data-lang="totalStats">Общая статистика</span></h2>
+                    <select id="yearSelectStats" onchange="loadYearStats()">
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                    </select>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stats-card">
+                        <i class="fas fa-coins"></i>
+                        <div>
+                            <span class="stats-label" data-lang="totalEarned">Всего заработано</span>
+                            <span class="stats-value" id="totalEarned">0 €</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <span class="stats-label" data-lang="totalHours">Всего часов</span>
+                            <span class="stats-value" id="totalHours">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card">
+                        <i class="fas fa-utensils"></i>
+                        <div>
+                            <span class="stats-label" data-lang="totalLunch">Потрачено на обеды</span>
+                            <span class="stats-value" id="totalLunch">0 €</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-card">
+                        <i class="fas fa-trophy"></i>
+                        <div>
+                            <span class="stats-label" data-lang="bestMonth">Лучший месяц</span>
+                            <span class="stats-value" id="bestMonth">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-bar"></i> <span data-lang="monthlyIncome">Доход по месяцам</span></h3>
+                    <canvas id="statsChart"></canvas>
+                </div>
+            </section>
+
+            <!-- ПРОФИЛЬ -->
+            <section id="profile" class="view">
+                <div class="profile-container">
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <img id="profileAvatar" src="" alt="avatar">
+                            <label for="avatarUpload" class="avatar-upload">
+                                <i class="fas fa-camera"></i>
+                            </label>
+                            <input type="file" id="avatarUpload" accept="image/*" hidden onchange="previewAvatar(this)">
+                        </div>
+                        <div class="profile-title">
+                            <h2 id="profileName"></h2>
+                            <p data-lang="employee">Сотрудник завода</p>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-grid">
+                        <div class="profile-card">
+                            <h3><i class="fas fa-id-card"></i> <span data-lang="personalData">Личные данные</span></h3>
+                            
+                            <div class="profile-field">
+                                <label data-lang="fullName">Полное имя</label>
+                                <input type="text" id="fullName" placeholder="Введите полное имя">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="employeeId">Табельный номер</label>
+                                <input type="text" id="employeeId" placeholder="31303705">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="cardId">Номер карты</label>
+                                <input type="text" id="cardId" placeholder="SK15 0900 0000 0052 3968 0549">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="email">Email</label>
+                                <input type="email" id="email" placeholder="email@example.com">
+                            </div>
+                        </div>
+                        
+                        <div class="profile-card">
+                            <h3><i class="fas fa-cog"></i> <span data-lang="salarySettings">Настройки зарплаты</span></h3>
+                            
+                            <div class="profile-field">
+                                <label data-lang="hourlyRate">Базовая ставка (€/час)</label>
+                                <input type="number" id="hourlyRate" value="5.80" step="0.01">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="lunchCost">Стоимость обеда (€/день)</label>
+                                <input type="number" id="lunchCost" value="1.41" step="0.01">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="nightBonus">Ночная доплата (%)</label>
+                                <input type="number" id="nightBonus" value="20" step="1">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="saturdayBonus">Коэф. субботы</label>
+                                <input type="number" id="saturdayBonus" value="1.5" step="0.1">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="sundayBonus">Коэф. воскресенья</label>
+                                <input type="number" id="sundayBonus" value="2.0" step="0.1">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="extraBonus">Бонус за экстра блок (€)</label>
+                                <input type="number" id="extraBonus" value="25" step="1">
+                            </div>
+                        </div>
+                        
+                        <div class="profile-card">
+                            <h3><i class="fas fa-calendar-alt"></i> <span data-lang="vacations">Отпуска и перепустки</span></h3>
+                            
+                            <div class="profile-field">
+                                <label data-lang="accruedWeekendsLabel">Накоплено выходных (1.67/мес)</label>
+                                <input type="number" id="accruedWeekendsInput" value="0" readonly disabled>
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="usedWeekends">Использовано выходных</label>
+                                <input type="number" id="usedWeekends" value="0" min="0">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="personalDoctor">Перепустки (личные)</label>
+                                <input type="number" id="personalDoctorDays" value="7" min="0">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="usedPersonalDoctor">Использовано личных</label>
+                                <input type="number" id="usedPersonalDoctor" value="0" min="0">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="accompanyDoctor">Перепустки (сопровождение)</label>
+                                <input type="number" id="accompanyDoctorDays" value="6" min="0">
+                            </div>
+                            
+                            <div class="profile-field">
+                                <label data-lang="usedAccompanyDoctor">Использовано сопровождения</label>
+                                <input type="number" id="usedAccompanyDoctor" value="0" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-actions">
+                        <button class="btn-primary" onclick="saveProfile()">
+                            <i class="fas fa-save"></i> <span data-lang="saveChanges">Сохранить изменения</span>
+                        </button>
+                        <button class="btn-secondary" onclick="exportData()">
+                            <i class="fas fa-download"></i> <span data-lang="export">Экспорт данных</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ФИНАНСЫ -->
+            <section id="finance" class="view">
+                <div class="finance-container">
+                    <h2><i class="fas fa-chart-pie"></i> <span data-lang="financeAnalytics">Финансовая аналитика</span></h2>
+                    
+                    <div class="finance-info">
+                        <p><strong>Финансы</strong> — это полный анализ твоих доходов и расходов:</p>
+                        <ul>
+                            <li><i class="fas fa-euro-sign" style="color: #00b060;"></i> <strong>Чистый доход</strong> — деньги, которые ты получил на руки после всех вычетов</li>
+                            <li><i class="fas fa-percent" style="color: #f59e0b;"></i> <strong>Налоги</strong> — сколько ушло государству (соц. страхование, медицина, подоходный налог)</li>
+                            <li><i class="fas fa-utensils" style="color: #ef4444;"></i> <strong>Обеды</strong> — сколько потрачено на питание в столовой</li>
+                            <li><i class="fas fa-piggy-bank" style="color: #8b5cf6;"></i> <strong>Сбережения</strong> — рекомендуемая сумма для накоплений (10% от чистой зарплаты)</li>
+                            <li><i class="fas fa-coins" style="color: #fff;"></i> <strong>Брутто</strong> — общая сумма до вычета налогов</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Круговой график -->
+                    <div class="pie-chart-container">
+                        <canvas id="pieChart" width="300" height="300"></canvas>
+                        <div class="pie-total" id="pieTotal">0 €</div>
+                    </div>
+                    
+                    <!-- Детализация -->
+                    <div class="finance-details">
+                        <div class="finance-item">
+                            <span class="finance-label"><i class="fas fa-euro-sign" style="color: #00b060;"></i> <span data-lang="netIncome">Чистый доход</span></span>
+                            <span class="finance-value positive" id="financeNet">0 €</span>
+                        </div>
+                        <div class="finance-item">
+                            <span class="finance-label"><i class="fas fa-percent" style="color: #f59e0b;"></i> <span data-lang="taxes">Налоги</span></span>
+                            <span class="finance-value" id="financeTax">0 €</span>
+                        </div>
+                        <div class="finance-item">
+                            <span class="finance-label"><i class="fas fa-utensils" style="color: #ef4444;"></i> <span data-lang="lunches">Обеды</span></span>
+                            <span class="finance-value" id="financeLunch">0 €</span>
+                        </div>
+                        <div class="finance-item">
+                            <span class="finance-label"><i class="fas fa-piggy-bank" style="color: #8b5cf6;"></i> <span data-lang="savings">Сбережения</span></span>
+                            <span class="finance-value" id="financeSavings">0 €</span>
+                        </div>
+                        <div class="finance-item total">
+                            <span class="finance-label" data-lang="gross">Брутто</span>
+                            <span class="finance-value" id="financeGross">0 €</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Советы -->
+                    <div class="finance-tips">
+                        <h4><i class="fas fa-lightbulb"></i> <span data-lang="financialTip">Финансовый совет</span></h4>
+                        <p id="financeTip">Откладывай минимум 10% от зарплаты</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ДНЯ -->
+    <div class="modal" id="dayModal" style="display: none;">
+        <div class="modal-content day-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-calendar-day"></i> <span data-lang="selectDayType">Выберите тип дня</span></h3>
+                <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="day-types">
+                <button class="day-type work" onclick="addRecord('work')">
+                    <i class="fas fa-sun"></i>
+                    <span data-lang="workDay">Ранняя смена</span>
+                    <small>🌅 6:00-14:00</small>
+                </button>
+                
+                <button class="day-type afternoon" onclick="addRecord('afternoon')">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span data-lang="afternoon">Послеобеденная</span>
+                    <small>☀️ 14:00-22:00</small>
+                </button>
+                
+                <button class="day-type night" onclick="addRecord('night')">
+                    <i class="fas fa-moon"></i>
+                    <span data-lang="nightShift">Ночная смена</span>
+                    <small>+20% доплата</small>
+                </button>
+                
+                <button class="day-type overtime" onclick="addRecord('overtime')">
+                    <i class="fas fa-clock"></i>
+                    <span data-lang="overtime">Переработка</span>
+                    <small>×1.5 ставка</small>
+                </button>
+                
+                <button class="day-type saturday" onclick="addRecord('sat')">
+                    <i class="fas fa-calendar-day"></i>
+                    <span data-lang="saturday">Суббота</span>
+                    <small>×1.5 + €25</small>
+                </button>
+                
+                <button class="day-type extra" onclick="addRecord('extra')">
+                    <i class="fas fa-plus-circle"></i>
+                    <span data-lang="extraBlock">Экстра блок</span>
+                    <small>3.75ч ×1.36</small>
+                </button>
+                
+                <button class="day-type sick" onclick="addRecord('sick')">
+                    <i class="fas fa-hospital"></i>
+                    <span data-lang="sick">Больничный</span>
+                    <small>60% оплата</small>
+                </button>
+                
+                <button class="day-type vacation" onclick="addRecord('vacation')">
+                    <i class="fas fa-umbrella-beach"></i>
+                    <span data-lang="vacation">Отпуск</span>
+                    <small>100% оплата</small>
+                </button>
+                
+                <button class="day-type doctor" onclick="addRecord('doctor')">
+                    <i class="fas fa-stethoscope"></i>
+                    <span data-lang="doctor">Перепустка</span>
+                    <small>100% оплата</small>
+                </button>
+                
+                <button class="day-type off" onclick="addRecord('off')">
+                    <i class="fas fa-times"></i>
+                    <span data-lang="dayOff">Выходной</span>
+                    <small>0 €</small>
+                </button>
+            </div>
+            
+            <button class="btn-secondary cancel-btn" onclick="closeModal()">
+                <i class="fas fa-times"></i> <span data-lang="cancel">Отмена</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
